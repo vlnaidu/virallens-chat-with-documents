@@ -3,7 +3,7 @@ services:
     name: virallens-api
     runtime: node
     plan: free
-    buildCommand: npm install && npm run db:push -w @virallens/api && npm run build -w @virallens/api
+    buildCommand: npm install --include=dev && npm run db:push -w @virallens/api && npm run build -w @virallens/api
     startCommand: npm run start -w @virallens/api
     envVars:
       - key: NODE_ENV
