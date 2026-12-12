@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: virallens-api
+    runtime: node
+    buildCommand: npm install && npm run db:push -w @virallens/api && npm run build -w @virallens/api
+    startCommand: npm run start -w @virallens/api
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        value: file:./dev.db
+      - key: GEMINI_CHAT_MODEL
+        value: gemini-2.5-flash
+      - key: GEMINI_EMBEDDING_MODEL
+        value: gemini-embedding-001
+      - key: FRONTEND_ORIGIN
+        sync: false
