@@ -2,6 +2,7 @@ services:
   - type: web
     name: virallens-api
     runtime: node
+    plan: free
     buildCommand: npm install && npm run db:push -w @virallens/api && npm run build -w @virallens/api
     startCommand: npm run start -w @virallens/api
     envVars:
