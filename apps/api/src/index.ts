@@ -30,6 +30,9 @@ const allowedOrigins = (process.env.FRONTEND_ORIGIN || 'http://localhost:3000')
   .map(x => x.trim())
   .filter(Boolean);
 
+console.log("CORS FRONTEND_ORIGIN:", process.env.FRONTEND_ORIGIN);
+console.log("CORS ALLOWED ORIGINS:", allowedOrigins);
+
 const gemini = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY || 'missing-key'
 });
