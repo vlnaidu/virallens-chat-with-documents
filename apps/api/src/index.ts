@@ -34,6 +34,13 @@ const gemini = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY || 'missing-key'
 });
 
+type UploadedPdfFile = {
+  originalname: string;
+  mimetype: string;
+  path: string;
+  size: number;
+};
+
 const uploadDir = path.resolve(process.cwd(), 'uploads');
 fs.mkdirSync(uploadDir, { recursive: true });
 
@@ -217,9 +224,17 @@ app.get('/api/me', auth, async (req: AuthRequest, res) => {
 });
 
 const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, uploadDir),
+  destination: (
+    _req: Request,
+    _file: UploadedPdfFile,
+    cb: (error: Error | null, destination: string) => void
+  ) => cb(null, uploadDir),
 
-  filename: (_req, file, cb) =>
+  filename: (
+    _req: Request,
+    file: UploadedPdfFile,
+    cb: (error: Error | null, filename: string) => void
+  ) =>
     cb(
       null,
       `${Date.now()}-${Math.random().toString(36).slice(2)}${path.extname(file.originalname).toLowerCase()}`
@@ -234,19 +249,19 @@ const upload = multer({
     fileSize: maxBytes,
     files: 1
   },
-  fileFilter: (
-    _req: Request,
-    file: Express.Multer.File,
-    cb: multer.FileFilterCallback
-  ) => {
-    const ext = path.extname(file.originalname).toLowerCase();
+fileFilter: (
+  _req: Request,
+  file: UploadedPdfFile,
+  cb: multer.FileFilterCallback
+) => {
+  const ext = path.extname(file.originalname).toLowerCase();
 
-    if (ext !== '.pdf' || file.mimetype !== 'application/pdf') {
-      return cb(new Error('Only PDF files are supported in this first version.'));
-    }
-
-    cb(null, true);
+  if (ext !== '.pdf' || file.mimetype !== 'application/pdf') {
+    return cb(null, false);
   }
+
+  cb(null, true);
+}
 });
 
 function splitIntoChunks(text: string, maxChars = 1100, overlap = 160) {
@@ -531,7 +546,7 @@ app.get('/api/documents', auth, async (req: AuthRequest, res: Response) => {
   });
 });
 
-app.delete('/api/documents/:id', auth, async (req: AuthRequest, res) => {
+app.delete('/api/documents/:id', auth, async (req: AuthRequest, res: Response) => {
   const doc = await prisma.document.findFirst({
     where: {
       id: req.params.id,
@@ -568,7 +583,7 @@ function cosine(a: number[], b: number[]) {
     : 0;
 }
 
-app.post('/api/chat', auth, rateLimit(30, 60000), async (req: AuthRequest, res) => {
+app.post('/api/chat', auth, rateLimit(30, 60000), async (req: AuthRequest, res: Response) => {
   const question = typeof req.body?.question === 'string'
     ? req.body.question.trim()
     : '';
